@@ -1,5 +1,65 @@
 # Prosper Health Engineering Take Home
 
+# Local development
+
+## Prerequisites
+- Node.js
+- npm
+- nvm (optional)
+
+## Install
+```bash
+npm install
+```
+
+## Run the demo
+Runs `src/index.ts`and prints a test scenario: 
+1. patient picks session 1 
+2. show session 2 options
+3. chooses clinician after selecting session 2
+4. patient finished selecting time
+```bash
+npm run dev
+```
+
+## Typecheck
+```bash
+npm run compile
+```
+
+## Tests
+Jest + ts-jest. Test files live in `src/__tests__/`
+```bash
+npm test                                       
+npx jest --testPathPattern=getAssessmentSlots  # single test
+npx jest --watch                              
+```
+
+## Lint / format (Biome)
+```bash
+npm run lint           # check lint + format
+npm run lint:fix       # auto-fix lint + format
+npm run format         # format-only
+npm run format:check   # format-only, does not fix
+npm run ci             # no-cache mode for CI pipelines
+```
+
+## Project layout
+```
+src/
+  index.ts                 # entry point, demo
+  utils/
+    date.ts                # UTC calendar-day diff
+    slot.ts                # slot type, filters, pairing utils
+    test-utils.ts          # makeSlot, daysFromNow helpers for tests
+  mocks/
+    clinician-slots.ts     # mock psychologists, slots, appointments
+  starter-code/            # types + mock patient/clinician data
+  __tests__/               # tests
+```
+
+# Assignment
+
 2025
 
 # Scenario
