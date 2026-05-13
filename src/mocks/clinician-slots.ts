@@ -2,15 +2,18 @@ import type { Clinician } from "@starter-code/clinician";
 import { MOCK_SLOT_DATA } from "@starter-code/mock-slot-data";
 import type { AvailableSlot } from "@utils/slot";
 
-const baseClinician = {
-	appointments: [],
-	availableSlots: [],
-	createdAt: new Date(),
-	updatedAt: new Date(),
-};
+// Factory so each clinician gets its own fresh `appointments` / `availableSlots` arrays.
+function makeBaseClinician() {
+	return {
+		appointments: [],
+		availableSlots: [],
+		createdAt: new Date(),
+		updatedAt: new Date(),
+	};
+}
 
 export const PSYCHOLOGIST_A: Clinician = {
-	...baseClinician,
+	...makeBaseClinician(),
 	id: "9c516382-c5b2-4677-a7ac-4e100fa35bdd",
 	firstName: "Jane",
 	lastName: "Doe",
@@ -22,7 +25,7 @@ export const PSYCHOLOGIST_A: Clinician = {
 };
 
 export const PSYCHOLOGIST_B: Clinician = {
-	...baseClinician,
+	...makeBaseClinician(),
 	id: "b1c0f5e2-3d4a-4877-b5ac-4e100fa35bdd",
 	firstName: "John",
 	lastName: "Smith",
@@ -34,7 +37,7 @@ export const PSYCHOLOGIST_B: Clinician = {
 };
 
 export const PSYCHOLOGIST_C: Clinician = {
-	...baseClinician,
+	...makeBaseClinician(),
 	id: "c2d1e5f0-4d4a-4877-b5ac-4e100fa35bdd",
 	firstName: "Mary",
 	lastName: "Johnson",
