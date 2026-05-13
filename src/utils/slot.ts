@@ -1,19 +1,20 @@
 import { getDateDifferenceInDays } from "@utils/date";
 
 export type AvailableSlot = {
+	clinicianId: string;
 	length: number;
 	date: string;
 };
 
-// Given a first-session slot, returns the non-overlapping slots that satisfy the
-// assessment rule (different day, within 7 days). Useful when the patient has booked
-// session 1 and we need to surface valid options for session 2.
+// Given a first-session slot, returns the non-overlapping slots from the *same clinician*
+// that satisfy the assessment rule (different day, within 7 days).
+// `candidateSlots` should be the chosen clinician's already-bookable (max-filtered) availability.
 export function getSecondSessionOptions(
 	firstSession: AvailableSlot,
-	clinicianAvailability: AvailableSlot[]
+	candidateSlots: AvailableSlot[]
 ): AvailableSlot[] {
-	const bookable = getMaxAppointmentSlots(clinicianAvailability);
-	return bookable.filter((slot) => {
+	return candidateSlots.filter((slot) => {
+		if (slot.clinicianId !== firstSession.clinicianId) return false;
 		if (slot.date === firstSession.date) return false;
 		const diff = getDateDifferenceInDays(new Date(firstSession.date), new Date(slot.date));
 		return diff >= 1 && diff <= 7;

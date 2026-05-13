@@ -1,39 +1,44 @@
-import { PSYCHOLOGIST_A_ID, getSlotsForClinician } from "@mocks/clinician-slots";
+import { ALL_PSYCHOLOGISTS, getSlotsForClinician } from "@mocks/clinician-slots";
+import { patient } from "@starter-code/mock-patient";
+import type { Patient } from "@starter-code/patient";
 import {
-  getCombinations,
-  getMaxAppointmentSlots,
-  getSecondSessionOptions,
+	type AvailableSlot,
+	getMaxAppointmentSlots,
+	getSecondSessionOptions,
 } from "@utils/slot";
 
-// hypothetical relation mock data to get clinician availability
-function getClinicianAvailability(clinicianId: string, length: number) {
-	return getSlotsForClinician(clinicianId).filter((slot) => slot.length === length);
+// Return the psychologist ids that accept this patient's insurance and operate in their state.
+function getQualifiedPsychologistIds(patient: Patient): string[] {
+	return ALL_PSYCHOLOGISTS.filter(
+		(c) =>
+			c.clinicianType === "PSYCHOLOGIST" &&
+			c.states.includes(patient.state) &&
+			c.insurances.includes(patient.insurance)
+	).map((c) => c.id);
 }
 
-// return all possible assessment slot pairs for a given clinician
-// hypothetically would also filter clinicians by patient insurance and state
-export function getAssessmentSlots(clinicianId: string) {
-	const availability = getClinicianAvailability(clinicianId, 90);
-	const bookableSlots = getMaxAppointmentSlots(availability);
-	return getCombinations(bookableSlots);
+// get all possible assessment slots for a patient across all psychologists
+export function getAssessmentSlots(patient: Patient): AvailableSlot[] {
+	const qualifiedIds = getQualifiedPsychologistIds(patient);
+	const allSlots: AvailableSlot[] = [];
+	for (const clinicianId of qualifiedIds) {
+		const availability = getSlotsForClinician(clinicianId).filter((s) => s.length === 90);
+		allSlots.push(...getMaxAppointmentSlots(availability));
+	}
+	allSlots.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+	return allSlots;
 }
 
 // Mock scenario
-
-const clinicianId = PSYCHOLOGIST_A_ID;
-// 1. Surface all valid 2-session pairs for the chosen psychologist.
-const assessmentPairs = getAssessmentSlots(clinicianId);
-console.log(`Found ${assessmentPairs.length} possible assessment pairs for clinician ${clinicianId}`);
-// 2. Patient picks the first pair → first slot becomes their booked session 1.
-const [bookedSession1] = assessmentPairs[0];
-console.log("Patient books session 1:", bookedSession1);
-// 3. Now show the patient every other valid session 2 they could pick from.
-const session2Options = getSecondSessionOptions(
-	bookedSession1,
-	getClinicianAvailability(clinicianId, 90)
+const session1Options = getAssessmentSlots(patient);
+console.log(`${session1Options.length} assessment 1 slots`);
+const assessment1 = session1Options[0];
+console.log("Booked session 1:", assessment1);
+const clinicianSlots = getMaxAppointmentSlots(
+	getSlotsForClinician(assessment1.clinicianId).filter((s) => s.length === 90)
 );
-console.log(`${session2Options.length} options for session 2 (different day, within 7 days):`);
-console.log(session2Options);
-// 4. Patient picks one → both sessions are scheduled.
-const bookedSession2 = session2Options[0];
-console.log("Patient books session 2:", bookedSession2);
+const assessment2Slots = getSecondSessionOptions(assessment1, clinicianSlots);
+console.log(`${assessment2Slots.length} assessment 2 slots`);
+console.log(assessment2Slots);
+const assessment2 = assessment2Slots[0];
+console.log("Patient books session 2:", assessment2);

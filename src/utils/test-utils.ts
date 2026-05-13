@@ -6,6 +6,11 @@ export function daysFromNow(n: number): string {
 	return d.toISOString();
 }
 
-export function makeSlot(_id: string, date: string, length: number): AvailableSlot {
-	return { date, length };
+export function makeSlot(
+	_id: string,
+	date: string,
+	length: number,
+	clinicianId = "mock-clinician-id"
+): AvailableSlot {
+	return { date, length, clinicianId };
 }
