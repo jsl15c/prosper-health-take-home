@@ -65,3 +65,22 @@ export function getSlotsForClinician(clinicianId: string): AvailableSlot[] {
 		clinicianId,
 	}));
 }
+
+// Mock already-booked appointment times per clinician. Real implementation would query
+// the Appointment table; the shape (clinicianId/date/length) is what the capacity logic needs.
+const CLINICIAN_BOOKED_TIMES: Record<string, AvailableSlot[]> = {
+	[PSYCHOLOGIST_A.id]: [
+		// 2 same-day bookings on 2024-08-19 → hits maxDailyAppointments=2 for that day.
+		{ clinicianId: PSYCHOLOGIST_A.id, date: "2024-08-19T18:00:00.000Z", length: 90 },
+		{ clinicianId: PSYCHOLOGIST_A.id, date: "2024-08-19T20:00:00.000Z", length: 90 },
+	],
+	[PSYCHOLOGIST_B.id]: [
+		// One booking overlapping a known availability slot (to demo excludeBookedTimes).
+		{ clinicianId: PSYCHOLOGIST_B.id, date: "2024-09-09T12:00:00.000Z", length: 90 },
+	],
+	[PSYCHOLOGIST_C.id]: [],
+};
+
+export function getBookedTimesForClinician(clinicianId: string): AvailableSlot[] {
+	return CLINICIAN_BOOKED_TIMES[clinicianId] ?? [];
+}
